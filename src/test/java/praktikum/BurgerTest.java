@@ -8,9 +8,9 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
-import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
 public class BurgerTest {
@@ -36,27 +36,46 @@ public class BurgerTest {
     }
 
     @Test
-    public void addIngredientAddsIngredient() {
+    public void addIngredientIncreasesIngredientsSize() {
         burger.addIngredient(sauce);
         assertEquals(1, burger.ingredients.size());
+    }
+
+    @Test
+    public void addIngredientAddsGivenIngredient() {
+        burger.addIngredient(sauce);
         assertSame(sauce, burger.ingredients.get(0));
     }
 
     @Test
-    public void removeIngredientRemovesIngredient() {
+    public void removeIngredientDecreasesIngredientsSize() {
         burger.addIngredient(sauce);
         burger.addIngredient(filling);
         burger.removeIngredient(0);
         assertEquals(1, burger.ingredients.size());
+    }
+
+    @Test
+    public void removeIngredientLeavesRemainingIngredient() {
+        burger.addIngredient(sauce);
+        burger.addIngredient(filling);
+        burger.removeIngredient(0);
         assertSame(filling, burger.ingredients.get(0));
     }
 
     @Test
-    public void moveIngredientChangesOrder() {
+    public void moveIngredientPutsSecondIngredientFirst() {
         burger.addIngredient(sauce);
         burger.addIngredient(filling);
         burger.moveIngredient(0, 1);
         assertSame(filling, burger.ingredients.get(0));
+    }
+
+    @Test
+    public void moveIngredientPutsFirstIngredientSecond() {
+        burger.addIngredient(sauce);
+        burger.addIngredient(filling);
+        burger.moveIngredient(0, 1);
         assertSame(sauce, burger.ingredients.get(1));
     }
 
@@ -91,6 +110,7 @@ public class BurgerTest {
 
         assertEquals(expected, burger.getReceipt());
     }
+
     @Test
     public void getPriceWithoutIngredientsReturnsOnlyBunsPrice() {
         when(bun.getPrice()).thenReturn(100f);
@@ -99,13 +119,18 @@ public class BurgerTest {
     }
 
     @Test
-    public void getPriceCallsPriceOfBunAndIngredient() {
-        when(bun.getPrice()).thenReturn(100f);
-        when(sauce.getPrice()).thenReturn(50f);
+    public void getPriceCallsBunPriceOnce() {
         burger.setBuns(bun);
         burger.addIngredient(sauce);
         burger.getPrice();
         verify(bun, times(1)).getPrice();
+    }
+
+    @Test
+    public void getPriceCallsIngredientPriceOnce() {
+        burger.setBuns(bun);
+        burger.addIngredient(sauce);
+        burger.getPrice();
         verify(sauce, times(1)).getPrice();
     }
 }
